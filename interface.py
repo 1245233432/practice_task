@@ -65,7 +65,6 @@ class App(tk.Tk):
         if hasattr(frame, "on_show"):
             frame.on_show()
 
-
 class MainMenu(tk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent, bg=BG)
@@ -76,7 +75,7 @@ class MainMenu(tk.Frame):
         buttons = tk.Frame(self, bg=BG)
         buttons.pack(expand=True)
         for text, color, cmd in [
-            ("Начать работу", "#398127", lambda: app.show(WorkScreen)),
+            ("Начать работу", "#3ED219", lambda: app.show(WorkScreen)),
             ("Настройки", "#5C6BC0", lambda: app.show(SettingsScreen)),
             ("Выйти", "#EF5350", app.destroy),
         ]:
@@ -92,8 +91,8 @@ class SettingsScreen(tk.Frame):
                  font=("Segoe UI", 12), bg=BG).pack(pady=(0, 12))
         row = tk.Frame(self, bg=BG)
         row.pack()
-        for text, value in [("Интенсивность — n машин/час", False),
-                            ("Готовый коэффициент загруженности", True)]:
+        for text, value in [("Интенсивность n, машин/час", False),
+                            ("Готовый коэффициент загруженности z, z из [0, 1]", True)]:
             tk.Radiobutton(row, text=text, font=("Segoe UI", 11), bg=BG,
                            variable=app.mode_var, value=value).pack(side="left", padx=30)
         make_button(self, "Назад", "#78909C", lambda: app.show(MainMenu),
@@ -104,8 +103,6 @@ class Legend(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent, bg="white", highlightthickness=1,
                          highlightbackground="#B0BEC5", padx=10, pady=8)
-        # ИЗМЕНЕНО: легенда «цвет - статус дороги» (статус определяется по z)
-        # + цвет «введено, но не рассчитано»
         items = [ROAD_TYPES[n] for n in sorted(ROAD_TYPES)]
         items.append((COLOR_FILLED, "Введено, не рассчитано"))
         for i, (color, name) in enumerate(items):
@@ -206,7 +203,6 @@ class WorkScreen(tk.Frame):
             self.after(300, self._tick)
 
     def _clamp_view(self):
-        """Не даём утащить карту за границы области."""
         s, w, n, e = osm_loader.OBLAST_BBOX
         lat, lon = self.map.get_position()
         new = (min(max(lat, s), n), min(max(lon, w), e))
@@ -280,7 +276,6 @@ class WorkScreen(tk.Frame):
                     self.grid_idx.setdefault((cy, cx), []).append((rid, i))
 
     def _linked(self, a, b, plain_ok):
-        """Продолжают ли отрезки a и b одну дорогу (они уже имеют общий узел)."""
         if a["refs"] & b["refs"]:
             return True
         if a["name"] and a["name"] == b["name"]:
@@ -361,7 +356,6 @@ class WorkScreen(tk.Frame):
                       for p in self._draw(members, color, width)]
 
     def _pick(self, x, y):
-        """id ближайшего к курсору отрезка (допуск PICK_PX) или None."""
         if self.map.zoom < MIN_LOAD_ZOOM:
             return None
         lat, lon = self.map.convert_canvas_coords_to_decimal_coords(x, y)
@@ -406,7 +400,6 @@ class WorkScreen(tk.Frame):
         if value is None:
             return
 
-        # Тип берётся из OSM (самый частый среди отрезков), пользователь его не вводит
         rtype = Counter(self.roads[m]["road_type"] for m in members).most_common(1)[0][0]
         for m in members:               # число относится ко всей дороге
             self.entries[m] = {"value": value, "mode": mode, "type": rtype}
