@@ -1,0 +1,31 @@
+# Папки сборки
+bin/
+obj/
+build/
+out/
+x64/
+Debug/
+Release/
+
+# Файлы Visual Studio
+*.user
+*.suo
+.vs/
+*.pdb
+*.ilk
+
+# Системный мусор
+.DS_Store
+Thumbs.db
+<<<<<<< HEAD
+
+*
+!.gitignore
+!Graph.h
+!Graph.cpp
+!graph_module.cp314-win_amd64.pyd
+!Graph_wrap.cpp
+!interface.py
+!main.cpp
+!osm_loader.py
+!setup.py
