@@ -1,5 +1,3 @@
-// ИЗМЕНЕНО: разрешены конфликты слияния git (удалены маркеры <<<<<<< / ======= / >>>>>>>).
-// Оставлена версия HEAD: Edge хранит roadType, assignStatuses() возвращает (from, to, статус, z).
 #include "Graph.h"
 
 namespace {
@@ -24,18 +22,13 @@ namespace {
 		default: return 1.0;
 		}
 	}
-
-	// Статус загруженности по коэффициенту z:
-	// 0 - свободно, 1 - небольшая, 2 - умеренная, 3 - высокая, 4 - перегружено
 	int classifyStatus(double z) {
-		if (z < 0.30) return 0;
-		if (z < 0.50) return 1;
-		if (z < 0.70) return 2;
-		if (z < 0.90) return 3;
+		if (z < 0.30) return 1;
+		if (z < 0.50) return 2;
+		if (z < 0.70) return 3;
 		return 4;
 	}
 }
-
 
 void Vertex::group() {
 	std::sort(connect.begin(), connect.end(), first_less);
@@ -127,15 +120,13 @@ bool Graph::empty() const {
 	return Vert() == 0 || v.empty();
 }
 
-// возвращается четвёрка (from, to, статус 0..4, z)
+// возвращается четвёрка (from, to, статус 1..4 по z, z)
 std::vector<std::tuple<int, int, int, double>> Graph::assignStatuses() const {
 	std::vector<std::tuple<int, int, int, double>> result;
 	result.reserve(edg);
 
 	for (const auto& vert : v) { //обходим все вершины
 		for (const auto& e : vert.Connect()) { //обходим все исходящие рёбра
-			//e.weight - готовый коэффициент z (нормировка выполнена в addEdge),
-			//статус определяется именно по нему
 			result.emplace_back(vert.Num(), e.to, classifyStatus(e.weight), e.weight);
 		}
 	}

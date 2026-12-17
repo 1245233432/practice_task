@@ -1,5 +1,3 @@
-// ИЗМЕНЕНО: разрешены конфликты слияния git (удалены маркеры <<<<<<< / ======= / >>>>>>>).
-// Оставлена версия HEAD: Edge хранит roadType, assignStatuses() возвращает (from, to, статус, z).
 #pragma once
 #ifndef GRAPH_H
 #define GRAPH_H
@@ -15,7 +13,7 @@ struct Edge {
 	int to;
 	double weight;   // итоговый коэффициент загруженности z [0; +inf)
 	double capacity; // эталонная пропускная способность (авто/ч) — для справки и пересчёта, нужна только в режиме интенсивности
-	int roadType; // статус - тип дороги (1-просёлочная, 2-местная, 3-трасса, 4-федеральная, 0/прочее - вес считается готовым коэффициентом (capacity = 1)), нужен для нормировки, статус считается по z
+	int roadType; // статус - тип дороги (1-просёлочная, 2-местная, 3-трасса, 4-федеральная, 0/прочее - вес считается готовым коэффициентом (capacity = 1)), нужен для нормировки; статус дороги считается по z
 };
 
 class Vertex { //вершина хранит рёбра
@@ -38,9 +36,6 @@ public:
 
 class Graph { //класс ориентированных графов (мультирёбра разрешены)
 private:
-	// Режим нормировки весов:
-	// true  - вес приходит сразу готовой загруженностью z [0; +inf)
-	// false - вес приходит как машин/в час, нормируем: z = weight / capacity
 	bool Mode = true;
 	int vertex;
 	int edg;
@@ -63,7 +58,7 @@ public:
 	int Edg() const { return edg; }
 	const std::vector<Vertex>& V() const { return v; }
 
-	std::vector<std::tuple<int, int, int, double>> assignStatuses() const; //(from, to, статус 0..4)
+	std::vector<std::tuple<int, int, int, double>> assignStatuses() const; //ИЗМЕНЕНО: (from, to, статус 1..4 по z: 1-просёлочная, 2-местная, 3-трасса, 4-федеральная, z)
 
 	bool test_edg() const;
 	bool test_vertex() const;

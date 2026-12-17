@@ -1,5 +1,3 @@
-// ИЗМЕНЕНО: разрешены конфликты слияния git (удалены маркеры <<<<<<< / ======= / >>>>>>>).
-// Оставлена версия HEAD: Edge хранит roadType, assignStatuses() возвращает (from, to, статус, z).
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include "Graph.h"
